@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViewMap | Plusvalía Comunas RM 2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;background:#EEF2F6;}
+.app{display:grid;grid-template-columns:275px 1fr;min-height:100vh;}
+.sb{background:#071E38;display:flex;flex-direction:column;}
+.sb-hdr{padding:1.1rem;border-bottom:1px solid rgba(255,255,255,.08);}
+.logo{display:flex;align-items:center;gap:9px;margin-bottom:5px;}
+.logo-box{width:36px;height:36px;background:#F97316;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.logo-v{font-size:16px;font-weight:600;color:#F97316;}
+.logo-w{font-size:16px;font-weight:600;color:#fff;}
+.logo-tag{font-size:9px;color:rgba(255,255,255,.35);margin-top:1px;}
+.uf-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.1);border-radius:20px;padding:3px 10px;font-size:10px;color:rgba(255,255,255,.5);margin-top:7px;}
+.dot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:blink 2s infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.sb-sort{padding:.65rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.07);}
+.slbl{font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;}
+.sbrow{display:flex;gap:4px;flex-wrap:wrap;}
+.sbtn{font-size:10px;padding:3px 9px;border-radius:20px;border:.5px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.5);cursor:pointer;transition:all .1s;}
+.sbtn.on{background:#F97316;border-color:#F97316;color:#fff;font-weight:500;}
+.rl{flex:1;overflow-y:auto;padding:.45rem .65rem;}
+.ri{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:7px;cursor:pointer;border:.5px solid transparent;margin-bottom:2px;transition:background .1s;}
+.ri:hover{background:rgba(255,255,255,.05);}
+.ri.on{background:rgba(249,115,22,.18);border-color:rgba(249,115,22,.35);}
+.rn{font-size:10px;color:rgba(255,255,255,.3);width:13px;text-align:center;}
+.rs{width:11px;height:11px;border-radius:50%;flex-shrink:0;border:2px solid rgba(255,255,255,.4);}
+.rb{flex:1;}
+.rname{font-size:11px;font-weight:500;color:#fff;}
+.rsub{font-size:10px;color:rgba(255,255,255,.35);}
+.rv{font-size:11px;font-weight:600;color:rgba(255,255,255,.85);}
+.mb{font-size:8px;background:rgba(255,255,255,.11);color:rgba(255,255,255,.6);padding:1px 4px;border-radius:8px;margin-left:3px;}
+.sf{padding:.65rem 1.1rem;border-top:1px solid rgba(255,255,255,.07);}
+.st{font-size:9px;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;}
+.si{font-size:9px;color:rgba(255,255,255,.25);margin-bottom:2px;line-height:1.4;}
+.main{display:flex;flex-direction:column;padding:1rem;gap:.8rem;overflow-y:auto;}
+.ph{background:#fff;border:.5px solid #D0DCE8;border-radius:11px;padding:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px;gap:8px;color:#5F7B99;font-size:12px;text-align:center;}
+.card{background:#fff;border:.5px solid #D0DCE8;border-radius:11px;padding:1.1rem 1.3rem;}
+.ftag{font-size:9px;color:#5F7B99;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px;}
+.fname{font-size:28px;font-weight:500;letter-spacing:-.3px;color:#0C1E35;margin-bottom:.3rem;}
+.fdesc{font-size:12px;color:#5F7B99;line-height:1.6;margin-bottom:.9rem;}
+.mets{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.met{background:#F4F8FB;border-radius:8px;padding:.7rem .85rem;border:.5px solid transparent;}
+.met.hi{background:#FFF4EC;border-color:#FDBA74;}
+.mlbl{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1px;}
+.msub{font-size:10px;color:#5F7B99;margin-bottom:.4rem;}
+.mval{font-size:22px;font-weight:500;letter-spacing:-.3px;color:#0C1E35;}
+.mbar{height:3px;border-radius:2px;background:#E2EAF0;margin-top:.5rem;overflow:hidden;}
+.mfill{height:100%;border-radius:2px;transition:width .4s;}
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.ctit{font-size:11px;font-weight:500;color:#0C1E35;margin-bottom:3px;}
+.ctit-badge{font-size:9px;background:#EEF2F7;color:#5F7B99;padding:1px 6px;border-radius:10px;margin-left:5px;}
+.cdef{font-size:10px;color:#5F7B99;line-height:1.5;margin-bottom:.6rem;padding-bottom:.6rem;border-bottom:.5px solid #EEF2F7;}
+.cdef strong{color:#0C1E35;}
+.ca{position:relative;height:115px;}
+.roi-row{display:flex;align-items:center;gap:8px;margin-bottom:.8rem;flex-wrap:wrap;}
+.roi-lbl{font-size:10px;color:#5F7B99;white-space:nowrap;}
+.roi-inp{border:.5px solid #D0DCE8;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:500;width:80px;color:#0C1E35;background:#F8FAFC;outline:none;}
+.roi-inp:focus{border-color:#F97316;}
+.roi-price{font-size:12px;font-weight:600;color:#0C1E35;}
+.roi-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.roi-card{border-radius:10px;padding:.85rem .9rem;border:.5px solid #E2EAF0;background:#F8FAFC;display:flex;flex-direction:column;gap:4px;}
+.roi-card.best{background:#F0FBF6;border-color:#6DDBB0;}
+.roi-yr{font-size:10px;font-weight:600;color:#5F7B99;text-transform:uppercase;letter-spacing:.06em;}
+.roi-v{font-size:11px;color:#5F7B99;margin-top:2px;}
+.roi-v span{font-weight:600;color:#0C1E35;}
+.roi-a{font-size:11px;color:#5F7B99;}
+.roi-a span{font-weight:600;color:#185FA5;}
+.roi-div{height:.5px;background:#E2EAF0;margin:4px 0;}
+.roi-g{font-size:18px;font-weight:600;letter-spacing:-.3px;margin-top:4px;}
+.roi-p{font-size:11px;font-weight:500;margin-top:1px;}
+.roi-nota{font-size:9px;color:#8FA8C0;margin-top:.65rem;line-height:1.5;}
+.res-hdr{display:flex;align-items:center;gap:7px;margin-bottom:.6rem;}
+.res-ico{width:28px;height:28px;background:#0C2D52;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.res-ttl{font-size:11px;font-weight:600;color:#0C1E35;text-transform:uppercase;letter-spacing:.05em;}
+.res-body{font-size:12px;color:#334155;line-height:1.75;}
+.res-body strong{color:#0C1E35;font-weight:600;}
+.rs2{display:inline-flex;align-items:center;background:#FFF7ED;border:1px solid #FED7AA;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700;color:#F97316;}
+.res-foot{margin-top:.6rem;font-size:9px;color:#8FA8C0;border-top:.5px solid #EEF2F7;padding-top:.5rem;}
+.pbtn{width:100%;padding:9px;font-size:12px;font-weight:500;cursor:pointer;border-radius:8px;background:#F97316;color:#fff;border:none;display:flex;align-items:center;justify-content:center;gap:5px;transition:background .1s;margin-top:.85rem;}
+.pbtn:hover{background:#EA6C0A;}
+@media print{.sb{display:none}.app{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sb">
+  <div class="sb-hdr">
+    <div class="logo">
+      <div class="logo-box">&#128506;</div>
+      <div>
+        <div><span class="logo-v">View</span><span class="logo-w">Map</span></div>
+        <div class="logo-tag">Plusval&#237;a comunas &middot; RM 2025</div>
+      </div>
+    </div>
+    <div class="uf-pill"><div class="dot"></div><span id="uft">Cargando UF...</span></div>
+  </div>
+  <div class="sb-sort">
+    <div class="slbl">Ordenar por</div>
+    <div class="sbrow">
+      <button class="sbtn on" data-s="pv">Plusval&#237;a</button>
+      <button class="sbtn" data-s="am">Arriendo/m&#178;</button>
+      <button class="sbtn" data-s="uf">Precio m&#178;</button>
+    </div>
+  </div>
+  <div class="rl" id="rl"></div>
+  <div class="sf">
+    <div class="st">Fuentes</div>
+    <div class="si">&#128202; TocToc &mdash; Informe plusval&#237;a RM mar.2025</div>
+    <div class="si">&#127970; Portal Inmobiliario (Mercado Libre) Q4 2024</div>
+    <div class="si">&#127959; CChC &mdash; Informe Nacional Inmobiliario Q3 2025</div>
+    <div class="si">&#127970; Colliers International Chile ene.2026</div>
+    <div class="si">&#128208; BDO Chile &mdash; Estudio comunas jul.2025</div>
+    <div class="si">&#128178; UF: mindicador.cl &mdash; Banco Central</div>
+  </div>
+</div>
+<div class="main" id="main">
+  <div class="ph">
+    <div style="font-size:40px">&#127961;&#65039;</div>
+    <div>Selecciona una comuna del ranking<br>para ver indicadores, evoluci&#243;n 2021&#8211;2025 y ROI al vender</div>
+  </div>
+</div>
+</div>
+<script>
+var YR=['2021','2022','2023','2024','2025'];
+var D=[
+  {id:'qn',nm:'Quinta Normal',pv:7.5,am:7800,uf:77.0,met:true,liq:'Media',
+   pa:[5.8,9.2,8.8,-3.1,4.2],
+   desc:'Emergente del sector poniente. Futura L&#237;nea 7 del Metro como principal catalizador.',
+   res:'<strong>Quinta Normal</strong> lidera la plusval&#237;a de la RM con <span class="rs2">+7.5%/a&#241;o</span> promedio. TocToc mar.2025 registr&#243; peak de <span class="rs2">+11%</span>. La futura <strong>L&#237;nea 7 del Metro</strong> proyecta alzas de 10&#8211;15% para 2027&#8211;2028. Correcci&#243;n de -3.1% en 2024 por alza de tasas; recuperaci&#243;n de +4.2% en 2025 impulsada por subsidio FOGAES (CChC Q3 2025).'},
+  {id:'sm',nm:'San Miguel',pv:7.2,am:9300,uf:71.0,met:true,liq:'Alta',
+   pa:[6.3,8.5,8.1,-2.8,4.8],
+   desc:'Referente del sector sur. Vacancia m&#225;s baja del grupo, alta conectividad Metro.',
+   res:'<strong>San Miguel</strong> proyecta <span class="rs2">+7.2%/a&#241;o</span> promedio. Colliers Q3 2025 destaca Cap Rate atractivo del sector c&#233;ntrico. Correcci&#243;n de -2.8% en 2024, recuperaci&#243;n de +4.8% en 2025. BDO jul.2025 confirma precio promedio de <span class="rs2">3.500 UF/depto</span> a 71 UF/m&#178;.'},
+  {id:'nu',nm:'&#209;u&#241;oa',pv:6.5,am:10200,uf:98.0,met:true,liq:'Alta',
+   pa:[5.5,7.8,7.2,-2.5,3.8],
+   desc:'Demanda sostenida de familias j&#243;venes. Tiempos de arriendo m&#225;s bajos de la RM.',
+   res:'<strong>&#209;u&#241;oa</strong> acumula <span class="rs2">+6.5%/a&#241;o</span> promedio. BDO Chile (jul.2025) ubica precio de <span class="rs2">6.200 UF/depto</span> a 98 UF/m&#178;, una de las comunas m&#225;s caras. Correcci&#243;n de -2.5% en 2024, m&#225;s baja que el promedio RM. Recuperaci&#243;n de +3.8% en 2025 (CChC Q3 2025).'},
+  {id:'lf',nm:'La Florida',pv:6.2,am:8900,uf:72.0,met:true,liq:'Alta',
+   pa:[5.8,8.2,7.4,-2.9,4.0],
+   desc:'Acumul&#243; +35% de plusval&#237;a 2020&#8211;2024. Alta conectividad v&#237;a L&#237;nea 5.',
+   res:'<strong>La Florida</strong> acumul&#243; <span class="rs2">+35%</span> 2020&#8211;2024 seg&#250;n TocToc. BDO jul.2025: <span class="rs2">3.700 UF/depto</span> a 72 UF/m&#178;, con plusval&#237;a consistente respaldada por infraestructura escolar y centros comerciales. Recuperaci&#243;n de +4.0% en 2025 (CChC Q3 2025).'},
+  {id:'co',nm:'Conchal&#237;',pv:6.1,am:7200,uf:65.0,met:false,liq:'Media',
+   pa:[6.8,9.5,8.0,-7.7,3.5],
+   desc:'Mayor crecimiento acumulado RM 2020&#8211;2024 (+39.4%). L&#237;nea 7 como catalizador.',
+   res:'<strong>Conchal&#237;</strong> registr&#243; el mayor crecimiento acumulado: <span class="rs2">+39.4%</span> seg&#250;n TocToc. Portal Inmobiliario Q4 2024 report&#243; la mayor correcci&#243;n RM: <span class="rs2">-7.7%</span>. Estabilizaci&#243;n +3.5% en 2025. Futura L&#237;nea 7 proyecta alzas de <span class="rs2">10&#8211;15%</span> para 2027&#8211;2028 (Colliers).'},
+  {id:'ec',nm:'Estaci&#243;n Central',pv:5.8,am:8100,uf:68.0,met:true,liq:'Alta',
+   pa:[5.1,7.2,6.8,-5.0,3.2],
+   desc:'Hub de transporte m&#225;s denso: Metro L1, L5 y L9 m&#225;s terminal de buses.',
+   res:'<strong>Estaci&#243;n Central</strong> sostiene <span class="rs2">+5.8%/a&#241;o</span> promedio. Portal Inmobiliario Q4 2024 report&#243; ca&#237;da de <span class="rs2">-5.0%</span> por normalizaci&#243;n de sobreoferta. Estabilizaci&#243;n de +3.2% en 2025, respaldada por Metro L1+L5+L9 y terminal de buses.'},
+  {id:'sa',nm:'Santiago',pv:4.2,am:8500,uf:80.0,met:true,liq:'Alta',
+   pa:[4.0,6.5,5.1,-5.0,5.5],
+   desc:'Centro hist&#243;rico. Lidera ventas Q3 2025 con 948 unidades seg&#250;n Colliers.',
+   res:'<strong>Santiago Centro</strong>: <span class="rs2">+4.2%/a&#241;o</span> promedio. Cay&#243; <span class="rs2">-5.0%</span> en 2024 (Portal Inmobiliario Q4 2024), pero protagoniz&#243; la mayor recuperaci&#243;n en 2025: Colliers Q3 reporta <span class="rs2">948 unidades en Q3</span>, +100% vs 2024. Precio escal&#243; de 52.8 a <span class="rs2">82.2 UF/m&#178;</span> entre 2020&#8211;2024 (Colliers ene.2026).'},
+];
+
+function sc(p){return p>=7?'#5BCFA6':p>=6?'#5BA3D9':p>=5?'#F97316':p>=4?'#EFB44A':'#A0B8CC';}
+function sl(p){return p>=7?'Excelente':p>=6?'Muy buena':p>=5?'Buena':p>=4?'Moderada':'Conservadora';}
+function fm(n){return Math.round(n).toLocaleString('es-CL');}
+function fmUF(n){return(+n).toLocaleString('es-CL',{maximumFractionDigits:1});}
+var aid=null,srt='pv',chs={},ufVal=38500;
+
+function calcR(c,m2,a){
+  var cU=m2*c.uf,cC=cU*ufVal,vU=cU*Math.pow(1+c.pv/100,a),ar=c.am*m2*12*a,gt=(vU-cU)*ufVal+ar;
+  return{cU:cU,cC:cC,vU:vU,ar:ar,gt:gt,pct:gt/cC*100};
+}
+
+function roiHTML(c,m2){
+  var rois=[1,3,5].map(function(a){var r=calcR(c,m2,a);r.a=a;return r;});
+  var bi=0;rois.forEach(function(r,i){if(r.gt>rois[bi].gt)bi=i;});
+  var h='<div class="roi-row"><span class="roi-lbl">Tama&#241;o:</span>'+
+    '<input class="roi-inp" id="m2i" type="number" value="'+m2+'" min="20" max="120" step="5">'+
+    '<span class="roi-lbl">m&#178; &nbsp;&#183;&nbsp; Precio compra:</span>'+
+    '<span class="roi-price" id="pLbl">'+fmUF(m2*c.uf)+' UF</span></div>'+
+    '<div class="roi-cards" id="rCards">';
+  rois.forEach(function(r,i){
+    var best=i===bi;
+    h+='<div class="roi-card'+(best?' best':'')+'">'+
+      (best?'<div style="font-size:9px;color:#15803D;font-weight:600;margin-bottom:3px">&#11088; Mejor opci&#243;n</div>':'')+
+      '<div class="roi-yr">Vender en '+r.a+' a&#241;o'+(r.a>1?'s':'')+'</div>'+
+      '<div class="roi-v">Valor venta: <span>'+fmUF(r.vU)+' UF</span></div>'+
+      '<div class="roi-a">+ Arriendos: <span>$'+fm(r.ar)+'</span></div>'+
+      '<div class="roi-div"></div>'+
+      '<div class="roi-g" style="color:'+(best?'#15803D':'#F97316')+'">+$'+fm(r.gt)+'</div>'+
+      '<div class="roi-p" style="color:'+(best?'#15803D':'#8FA8C0')+'">+'+r.pct.toFixed(1)+'% sobre lo invertido</div>'+
+      '</div>';
+  });
+  h+='</div><div class="roi-nota">* Estimaci&#243;n basada en plusval&#237;a promedio hist&#243;rica y arriendo de mercado 2025. No incluye gastos notariales, comisiones ni impuestos. UF = $'+fm(ufVal)+'.</div>';
+  return h;
+}
+
+function attachROI(c){
+  var inp=document.getElementById('m2i');if(!inp)return;
+  inp.addEventListener('input',function(){
+    var v=Math.max(20,Math.min(120,parseInt(this.value)||40));
+    document.getElementById('pLbl').textContent=fmUF(v*c.uf)+' UF';
+    var rois=[1,3,5].map(function(a){var r=calcR(c,v,a);r.a=a;return r;});
+    var bi=0;rois.forEach(function(r,i){if(r.gt>rois[bi].gt)bi=i;});
+    var h='';
+    rois.forEach(function(r,i){
+      var best=i===bi;
+      h+='<div class="roi-card'+(best?' best':'')+'">'+
+        (best?'<div style="font-size:9px;color:#15803D;font-weight:600;margin-bottom:3px">&#11088; Mejor opci&#243;n</div>':'')+
+        '<div class="roi-yr">Vender en '+r.a+' a&#241;o'+(r.a>1?'s':'')+'</div>'+
+        '<div class="roi-v">Valor venta: <span>'+fmUF(r.vU)+' UF</span></div>'+
+        '<div class="roi-a">+ Arriendos: <span>$'+fm(r.ar)+'</span></div>'+
+        '<div class="roi-div"></div>'+
+        '<div class="roi-g" style="color:'+(best?'#15803D':'#F97316')+'">+$'+fm(r.gt)+'</div>'+
+        '<div class="roi-p" style="color:'+(best?'#15803D':'#8FA8C0')+'">+'+r.pct.toFixed(1)+'% sobre lo invertido</div>'+
+        '</div>';
+    });
+    document.getElementById('rCards').innerHTML=h;
+  });
+}
+
+function mc(id,data,color){
+  if(chs[id]){chs[id].destroy();delete chs[id];}
+  var cv=document.getElementById(id);if(!cv)return;
+  chs[id]=new Chart(cv,{type:'line',data:{labels:YR,datasets:[
+    {data:data,borderColor:color,backgroundColor:color+'22',tension:0.4,fill:true,pointRadius:5,
+     pointBackgroundColor:data.map(function(v){return v<0?'#DC2626':color;}),
+     pointBorderColor:'#fff',pointBorderWidth:1.5,borderWidth:2.5,label:'Plusvalia',order:1},
+    {type:'line',borderColor:'rgba(220,38,38,.28)',borderWidth:1,borderDash:[4,3],
+     data:[0,0,0,0,0],pointRadius:0,fill:false,label:'',order:0}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:function(ctx){return ctx.datasetIndex===0?(ctx.raw>=0?'+':'')+ctx.raw.toFixed(1)+'%':'';} }}},
+    scales:{
+      x:{grid:{color:'#F0F4F8'},ticks:{font:{size:9},color:'#8FA8C0'}},
+      y:{grid:{color:'#F0F4F8'},ticks:{font:{size:9},color:'#8FA8C0',
+         callback:function(v){return(v>=0?'+':'')+v+'%';}},
+         afterDataLimits:function(ax){if(ax.min>-1)ax.min=-1;}}
+    }}});
+}
+
+function rr(){
+  var arr=[].concat(D).sort(function(a,b){return srt==='pv'?b.pv-a.pv:srt==='am'?b.am-a.am:b.uf-a.uf;});
+  document.getElementById('rl').innerHTML=arr.map(function(c,i){
+    var col=sc(c.pv),v=srt==='pv'?c.pv.toFixed(1)+'%':srt==='am'?'$'+fm(c.am):c.uf+' UF/m&#178;';
+    return '<div class="ri'+(c.id===aid?' on':'')+'" onclick="sel(\''+c.id+'\')">'+
+      '<div class="rn">'+(i+1)+'</div>'+
+      '<div class="rs" style="background:'+col+'"></div>'+
+      '<div class="rb">'+
+        '<div class="rname">'+c.nm+(c.met?'<span class="mb">M</span>':'')+'</div>'+
+        '<div class="rsub">'+sl(c.pv)+' &middot; '+c.liq+' liquidez</div>'+
+      '</div>'+
+      '<div class="rv">'+v+'</div></div>';
+  }).join('');
+}
+
+function sel(id){
+  aid=id;rr();
+  var c=null;D.forEach(function(x){if(x.id===id)c=x;});if(!c)return;
+  var pp=Math.round((c.pv-3)/(8-3)*100);
+  var pu=Math.round(c.uf/110*100);
+  var g5=fmUF(3000*Math.pow(1+c.pv/100,5));
+  var d5=fmUF(3000*Math.pow(1+c.pv/100,5)-3000);
+
+  document.getElementById('main').innerHTML=
+    '<div class="card">'+
+      '<div class="ftag">Comuna seleccionada</div>'+
+      '<div class="fname">'+c.nm+'</div>'+
+      '<div class="fdesc">'+c.desc+'</div>'+
+      '<div class="mets">'+
+        '<div class="met hi"><div class="mlbl" style="color:#EA6C0A">&#128200; Plusval&#237;a promedio/a&#241;o</div>'+
+        '<div class="msub">Promedio hist&#243;rico 2021&#8211;2025</div>'+
+        '<div class="mval" style="color:#EA6C0A">'+c.pv.toFixed(1)+'%</div>'+
+        '<div class="mbar"><div class="mfill" style="width:'+pp+'%;background:#F97316"></div></div></div>'+
+        '<div class="met"><div class="mlbl" style="color:#185FA5">&#127962; Precio m&#178;</div>'+
+        '<div class="msub">Departamentos nuevos &middot; 2025</div>'+
+        '<div class="mval">'+c.uf.toFixed(0)+' UF</div>'+
+        '<div class="mbar"><div class="mfill" style="width:'+pu+'%;background:#185FA5"></div></div></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="crow">'+
+      '<div class="card"><div class="ctit">&#128200; Plusval&#237;a a&#241;o a a&#241;o<span class="ctit-badge">2021&#8211;2025</span></div>'+
+      '<div class="cdef"><strong>&#191;Qu&#233; muestra?</strong> Variaci&#243;n anual del precio del m&#178;. Puntos rojos = correcci&#243;n. En 2024 toda la RM ajust&#243; por alza de tasas. El 2025 muestra recuperaci&#243;n.</div>'+
+      '<div class="ca"><canvas id="cp"></canvas></div></div>'+
+      '<div class="card" style="background:linear-gradient(135deg,#0C2D52,#185FA5);border-color:#0C2D52;display:flex;flex-direction:column;justify-content:center;gap:8px;">'+
+      '<div style="font-size:11px;font-weight:600;color:rgba(255,255,255,.6);">&#128161; &#191;Cu&#225;nto crece tu inversi&#243;n?</div>'+
+      '<div style="font-size:13px;color:#fff;line-height:1.7;">Una propiedad de <strong style="color:#F97316">3.000 UF</strong> en '+c.nm+' con <strong style="color:#F97316">'+c.pv+'%/a&#241;o</strong> promedio valdr&#237;a<br><strong style="color:#5BCFA6;font-size:20px">'+g5+' UF</strong><br>en 5 a&#241;os &mdash; ganancia de <strong style="color:#5BCFA6">+'+d5+' UF</strong>.</div>'+
+      '<div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:2px;">Fuente: CChC Q3 2025 &middot; Colliers ene.2026</div></div>'+
+    '</div>'+
+    '<div class="card"><div class="ctit">&#128181; ROI al vender &mdash; &#191;cu&#225;nto ganas?</div>'+
+    '<div class="cdef"><strong>&#191;C&#243;mo se calcula?</strong> Ganancia por venta (plusval&#237;a acumulada sobre precio de compra) + arriendos cobrados en el per&#237;odo, menos precio de compra original.</div>'+
+    '<div id="roiWrap">'+roiHTML(c,40)+'</div></div>'+
+    '<div class="card"><div class="res-hdr"><div class="res-ico">&#128240;</div>'+
+    '<div class="res-ttl">Rese&#241;a de mercado &middot; '+c.nm+'</div></div>'+
+    '<div class="res-body">'+c.res+'</div>'+
+    '<div class="res-foot">&#128202; TocToc mar.2025 &middot; Portal Inmobiliario Q4 2024 &middot; CChC Q3 2025 &middot; Colliers Chile ene.2026 &middot; BDO Chile jul.2025</div>'+
+    '<button class="pbtn" onclick="window.print()">&#128196; Imprimir / Guardar como PDF &#8599;</button></div>';
+
+  setTimeout(function(){mc('cp',c.pa,'#F97316');attachROI(c);},80);
+}
+
+document.querySelector('.sbrow').addEventListener('click',function(e){
+  var b=e.target.closest('.sbtn');if(!b)return;
+  document.querySelectorAll('.sbtn').forEach(function(x){x.classList.remove('on');});
+  b.classList.add('on');srt=b.dataset.s;rr();
+});
+
+async function loadUF(){
+  try{
+    var r=await fetch('https://mindicador.cl/api/uf');
+    var d=await r.json();
+    ufVal=Math.round(d.serie[0].valor);
+    document.getElementById('uft').textContent='UF $'+ufVal.toLocaleString('es-CL')+' &middot; Banco Central';
+  }catch(e){document.getElementById('uft').textContent='UF no disponible';}
+}
+loadUF();rr();
+</script>
+</body>
+</html>
